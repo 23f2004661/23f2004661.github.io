@@ -81,14 +81,34 @@ At the start of the game, we have no reason to trust one expert over another, so
 By shrinking wrong experts' weights exponentially over time, bad advisors quickly lose influence while reliable experts dominate the vote.
 
 ```pseudocode
-\(\begin{algorithm} \caption{Weighted Majority} \begin{algorithmic} \REQUIRE\) \[d\] experts, learning rate parameter \[\epsilon \in (0, 1/2)\]
-\STATE Initialize \[w_k = 1\] for every expert \[k \in \{1, \dots, d\}\]
-\(\FOR{\[t = 1\] \TO \[T\]} \STATE\) Observe expert predictions \[\mathbf{x}^t \in \{0, 1\}^d\]
-    \STATE Let \[W_1 = \sum_{k : x_k^t = 1} w_k\] and \[W_0 = \sum_{k : x_k^t = 0} w_k\]
-    \STATE Predict \[\hat{y}^t = 1\] if \[W_1 \ge W_0\], otherwise predict \[\hat{y}^t = 0\]
-    \STATE Observe the true outcome \[y^t \in \{0, 1\}\]
-    \(\FORALL{experts \[k \in \{1, \dots, d\}\]} \IF{\[x_k^t \ne y^t\]} \STATE\) \[w_k \leftarrow (1 - \epsilon) \, w_k\]
-        \(\ENDIF \ENDFOR \ENDFOR \end{algorithmic} \end{algorithm} \%\%\)MAGIT_PARSER_PROTECT%%```
+\begin{algorithm}
+\caption{Weighted Majority}
+\begin{algorithmic}
+\REQUIRE $$d$$ experts, learning rate parameter $$\epsilon \in (0, 1/2)$$
+\STATE Initialize $$w_k = 1$$ for every expert $$k \in \{1, \dots, d\}$$
+\FOR{$$t = 1$$ \TO $$T$$}
+    \STATE Observe expert predictions $$\mathbf{x}^t \in \{0, 1\}^d$$
+    \STATE Let $$W_1 = \sum_{k : x_k^t = 1} w_k$$ and $$W_0 = \sum_{k : x_k^t = 0} w_k$$
+    \STATE Predict $$\hat{y}^t = 1$$ if $$W_1 \ge W_0$$, otherwise predict $$\hat{y}^t = 0$$
+    \STATE Observe the true outcome $$y^t \in \{0, 1\}$$
+    \FORALL{experts $$k \in \{1, \dots, d\}$$}
+        \IF{$$x_k^t \ne y^t$$}
+            \STATE $$w_k \leftarrow (1 - \epsilon) \, w_k$$
+        \ENDIF
+    \ENDFOR
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+```
 
+## Proving Regret Guarantees Without Running the Algorithm
 
+Before diving into the proof, what exactly is a **regret bound**? Simply put, it is a mathematical ceiling—an upper limit on how much regret our algorithm can ever accumulate over $T$ rounds, expressed cleanly in terms of the number of rounds $T$, the number of experts $d$, and our penalty parameter $\epsilon$.
 
+Right now, the Weighted Majority algorithm makes strong intuitive sense—penalizing wrong experts should naturally push trustworthy ones to the top. However, in an adversarial world where the market can behave completely unpredictably, intuition alone is not enough. How do we know a clever sequence of outcomes won't trick our algorithm into making bad decisions forever?
+
+This is where the **power of mathematics** shines. Without ever running the algorithm or testing it on countless stock market scenarios, we can use pure math to prove exactly how small our regret will be. By tracking how the total weight of all experts shrinks whenever our algorithm makes a mistake, we get an **ironclad worst-case guarantee** on our regret that holds across *every possible sequence of events*—even ones we haven't imagined yet.
+
+Even better, proving this regret bound before ever executing the algorithm gives us two huge advantages:
+1. **Proof of Learning:** It confirms whether our regret actually grows sublinearly (guaranteeing that our algorithm truly converges toward the best expert).
+2. **Optimal Tuning:** It shows us the exact math behind choosing the best penalty parameter $\epsilon$ to minimize our regret right out of the gate.

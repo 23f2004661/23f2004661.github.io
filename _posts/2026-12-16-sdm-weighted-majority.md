@@ -69,4 +69,26 @@ $$
 
 Intuitively, this guarantees that as the days go by, our algorithm's average mistake rate becomes indistinguishable from that of the single best expert in hindsight.
 
+## The Weighted Majority Algorithm
+
+How do we actually decide whether to predict `1` or `0` in each round? The **Weighted Majority** algorithm solves this by maintaining a trust weight \(w_k\) for every expert \(k \in \{1, \dots, d\}\). 
+
+At the start of the game, we have no reason to trust one expert over another, so everyone begins with an equal weight of \(w_k = 1\). In each round t:
+
+1. **Weighted Vote:** We sum the weights of all experts predicting `1` (W₁) and compare it against the sum of weights of all experts predicting `0` (W₀). We simply go with whichever side holds the heavier total weight.
+2. **Multiplicative Penalty:** Once the true outcome \(y^t\) is revealed, every expert who made a mistake has their weight multiplied by (1 - ε), where ε ∈ (0, 1/2) is a fixed learning rate parameter. Experts who guessed correctly keep their weight unchanged.
+
+By shrinking wrong experts' weights exponentially over time, bad advisors quickly lose influence while reliable experts dominate the vote.
+
+```pseudocode
+\(\begin{algorithm} \caption{Weighted Majority} \begin{algorithmic} \REQUIRE\) \[d\] experts, learning rate parameter \[\epsilon \in (0, 1/2)\]
+\STATE Initialize \[w_k = 1\] for every expert \[k \in \{1, \dots, d\}\]
+\(\FOR{\[t = 1\] \TO \[T\]} \STATE\) Observe expert predictions \[\mathbf{x}^t \in \{0, 1\}^d\]
+    \STATE Let \[W_1 = \sum_{k : x_k^t = 1} w_k\] and \[W_0 = \sum_{k : x_k^t = 0} w_k\]
+    \STATE Predict \[\hat{y}^t = 1\] if \[W_1 \ge W_0\], otherwise predict \[\hat{y}^t = 0\]
+    \STATE Observe the true outcome \[y^t \in \{0, 1\}\]
+    \(\FORALL{experts \[k \in \{1, \dots, d\}\]} \IF{\[x_k^t \ne y^t\]} \STATE\) \[w_k \leftarrow (1 - \epsilon) \, w_k\]
+        \(\ENDIF \ENDFOR \ENDFOR \end{algorithmic} \end{algorithm} \%\%\)MAGIT_PARSER_PROTECT%%```
+
+
 

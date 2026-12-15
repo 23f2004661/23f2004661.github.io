@@ -1,6 +1,6 @@
 ---
 layout: post
-title: SDM / Weighted Majority
+title: SDM / Weighted Majority (Online Learning)
 date: 2026-12-16 00:10:00+0530
 description: How to combine advice from many experts, and our first look at regret.
 tags: online-learning experts regret
@@ -51,7 +51,22 @@ The difference between the number of mistakes our algorithm makes and the number
 
 Mathematically this can be written as:
 $$
-R_T(\text{WA}) = \sum_{t=1}^{T} \mathbb{I}(\hat{y}^t \ne y^t) - \min_{k \in \{1, \dots, d\}} \sum_{t=1}^{T} \mathbb{I}(x_k^t \ne y^t)
+R_T(\text{WA}) = \underbrace{\sum_{t=1}^{T} \mathbb{I}(\hat{y}^t \ne y^t)}_{\text{Algorithm's mistakes}} - \underbrace{\min_{k \in \{1, \dots, d\}} \sum_{t=1}^{T} \mathbb{I}(x_k^t \ne y^t)}_{\text{Best expert's mistakes}}
 $$
-```
+
+
+## Sublinear Regret
+
+Our ultimate goal is to design an algorithm that identifies and follows the best expert as quickly as possible. The faster our algorithm adapts, the sooner it begins making optimal daily decisions. 
+
+Mathematically, we capture this learning behavior through **sublinear regret** (often called the *no-regret* property). Instead of looking at the total accumulated regret $R_T(\text{WA})$, we look at the **average per-round regret** $\frac{R_T(\text{WA})}{T}$.
+
+If our total regret grows strictly slower than the number of rounds $T$—meaning $R_T(\text{WA}) = o(T)$—then the average per-round regret vanishes as $T$ grows large:
+
+$$
+\lim_{T \to \infty} \frac{R_T(\text{WA})}{T} = 0
+$$
+
+Intuitively, this guarantees that as the days go by, our algorithm's average mistake rate becomes indistinguishable from that of the single best expert in hindsight.
+
 

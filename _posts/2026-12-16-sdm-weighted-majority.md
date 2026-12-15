@@ -24,7 +24,7 @@ Imagine you have several stock market experts to choose from, and you must decid
 
 Suppose we have **$N$ stock experts** and we play a game over **$T$ rounds** (days). We make **no statistical assumptions** about the data—the stock market could behave completely unpredictably.
 
-Here is how each round works:
+Here is how each round works (mathematically given below):
 
 1. **Gather Advice:** Every expert predicts whether a specific stock will go up (`1` = invest) or down (`0` = do not invest).
 2. **Make a Decision:** Our algorithm combines all the experts' advice to decide whether to invest (`1`) or not (`0`).
@@ -33,32 +33,25 @@ Here is how each round works:
 
 This cycle repeats for all $T$ rounds.
 
+## The protocol (Mathematical notation for the above setting):
+
+To formalize this game mathematically, suppose we have $d$ experts and play over $T$ rounds. In each round $t \in \{1, \dots, T\}$:
+
+1. **Receive expert advice:** We observe a binary vector $\mathbf{x}^t \in \{0, 1\}^d$, where each entry $x_k^t \in \{0, 1\}$ represents the prediction of the $k$-th expert for round $t$. *(Note: If you prefer calling this advice vector $\mathbf{w}^t$, you can write $\mathbf{w}^t \in \{0, 1\}^d$ here—just keep in mind that $\mathbf{w}$ is commonly reserved for the experts' internal trust weights!)*
+2. **Make a prediction:** Based on the advice received, our algorithm outputs a prediction $\hat{y}^t \in \{0, 1\}$.
+3. **Observe the true outcome:** Nature (or the market) reveals the true label $y^t \in \{0, 1\}$ at the end of the day.
+4. **Update internal state:** We compare each expert's prediction against $y^t$ and update our internal trust weights accordingly before moving to round $t + 1$.
+
+
 ## Regret
 
 Since we have no assumptions about the future, we cannot expect to make zero mistakes. Instead, we measure our performance by comparing ourselves to the **single best expert in hindsight**. 
 
 The difference between the number of mistakes our algorithm makes and the number of mistakes the best expert made is called **regret**. Our goal is to design an algorithm that quickly learns who the reliable experts are, keeping our regret as small as possible over time.
 
-## The Algoritm
-
-```pseudocode
-\begin{algorithm}
-\caption{Weighted Majority}
-\begin{algorithmic}
-\REQUIRE $$N$$ experts, parameter $$\epsilon$$ between 0 and 1/2
-\STATE Set $$w_i = 1$$ for every expert $$i$$
-\FOR{$$t = 1$$ \TO $$T$$}
-    \STATE Observe the prediction $$x_i^t$$ of every expert
-    \STATE Let $$W_1$$ be the total weight of experts predicting 1, and $$W_0$$ for those predicting 0
-    \STATE Predict 1 if $$W_1 \ge W_0$$, otherwise predict 0
-    \STATE Observe the true outcome $$y_t$$
-    \FORALL{experts $$i$$}
-        \IF{$$x_i^t \ne y_t$$}
-            \STATE $$w_i = (1 - \epsilon) \, w_i$$
-        \ENDIF
-    \ENDFOR
-\ENDFOR
-\end{algorithmic}
-\end{algorithm}
+Mathematically this can be written as:
+$$
+R_T(\text{WA}) = \sum_{t=1}^{T} \mathbb{I}(\hat{y}^t \ne y^t) - \min_{k \in \{1, \dots, d\}} \sum_{t=1}^{T} \mathbb{I}(x_k^t \ne y^t)
+$$
 ```
 
